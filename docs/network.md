@@ -67,6 +67,12 @@ or
 $ sudo apt-get install slirp4netns
 ```
 
+or
+
+```console
+$ sudo zypper install slirp4netns
+```
+
 If binary package is not available for your distribution, install from the source:
 
 ```console

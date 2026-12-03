@@ -15,6 +15,7 @@ The `getsubids` binary is known to be available for the following distributions:
 - Fedora, since 35 (`dnf install shadow-utils-subid`)
 - Alpine, since 3.16 (`apkg install shadow-subids`)
 - Ubuntu, since 22.10 (`apt-get install uidmap`)
+- openSUSE (`zypper install shadow`)
 
 The `getsubids` binary typically reads subids from `/etc/subuid` and `/etc/subgid` as in the static mode,
 but it can be also configured to use SSSD by specifying `subid: sss` in `/etc/nsswitch.conf`.
