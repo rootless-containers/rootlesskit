@@ -12,17 +12,17 @@ import (
 )
 
 func warnPropagation(propagation string) {
-	mounts, err := mountinfo.GetMounts(mountinfo.SingleEntryFilter("/"))
-	if err != nil || len(mounts) < 1 {
-		logrus.WithError(err).Warn("Failed to parse mountinfo")
+	root, err := mountinfo.MountOf("/")
+	if err != nil {
+		logrus.WithError(err).Warn("Failed to get the root mount info")
 		return
 	}
-	root := mounts[0]
 	// 1. When running on a "sane" host,   root.Optional is like "shared:1".   ("shared" in findmnt(8) output)
 	// 2. When running inside a container, root.Optional is like "master:363". ("private, slave" in findmnt(8) output)
 	//
 	// Setting non-private propagation is supported for 1, unsupported for 2.
-	if !strings.Contains(propagation, "private") && !strings.Contains(root.Optional, "shared") {
+	_, shared := root.PeerGroup()
+	if !strings.Contains(propagation, "private") && !shared {
 		logrus.Warnf("The host root filesystem is mounted as %q. Setting child propagation to %q is not supported.",
 			root.Optional, propagation)
 	}
