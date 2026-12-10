@@ -35,7 +35,7 @@ func EvacuateCgroup2(evac string) error {
 	}
 
 	oldGroup := getCgroup2(os.Getpid())
-	if mountpoint == "" {
+	if oldGroup == "" {
 		logrus.Warn("process is not running with cgroup2. cgroup2 evacuation is discarded.")
 		return nil
 	}
