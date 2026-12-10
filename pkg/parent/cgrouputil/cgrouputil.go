@@ -7,9 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/moby/sys/mountinfo"
-
 	"github.com/sirupsen/logrus"
+	"golang.org/x/sys/unix"
 )
 
 // EvacuateCgroup2 evacuates cgroup2. Must be called in the parent PID namespace.
@@ -78,20 +77,21 @@ func EvacuateCgroup2(evac string) error {
 	return nil
 }
 
+// cgroup2Mountpoint is the standard cgroup2 mount point.
+const cgroup2Mountpoint = "/sys/fs/cgroup"
+
+// findCgroup2Mountpoint returns the cgroup2 mount point, or an empty string
+// if cgroup2 is not mounted (or not in the unified mode).
 func findCgroup2Mountpoint() string {
-	f := mountinfoFSTypeFilter("cgroup2")
-	mounts, err := mountinfo.GetMounts(f)
-	if err != nil {
-		logrus.WithError(err).Warn("failed to find mountpoint for cgroup2")
+	var st unix.Statfs_t
+	if err := unix.Statfs(cgroup2Mountpoint, &st); err != nil {
+		logrus.WithError(err).Warnf("failed to statfs %q", cgroup2Mountpoint)
 		return ""
 	}
-	if len(mounts) == 0 {
+	if st.Type != unix.CGROUP2_SUPER_MAGIC {
 		return ""
 	}
-	if len(mounts) != 1 {
-		logrus.Warnf("expected single mountpoint for cgroup2, got %d", len(mounts))
-	}
-	return mounts[0].Mountpoint
+	return cgroup2Mountpoint
 }
 
 func getCgroup2(pid int) string {
